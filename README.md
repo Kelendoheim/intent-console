@@ -6,8 +6,10 @@ retrieves, extracts, and synthesizes a **cited brief**, then marks it **done**.
 No feed, no tabs, no dwell metrics, no recommendations beyond the intent.
 
 Part of the **Intent** project — see `../projects/intent.md` (concept) and
-`../projects/intent-research.md` (research snapshot, 2026-12-16, 22 sources).
+`../projects/intent-research.md` (research snapshot, 2026-12-16, 37 sources).
 The rules this build is bound to live in [`CHARTER.md`](CHARTER.md).
+
+**Repo:** https://github.com/helpful-HAL/intent-console — private, under HAL's GitHub account.
 
 ## Status
 
@@ -32,12 +34,13 @@ Strongly typed IR needs a way to check the inferred type. Two affordances, one p
   understood the intent to be, plus the core answer. People articulate better when their
   idea is repeated back. In the CLI this is a `[Y/n]` prompt after the brief (skipped when
   piped; `--no-confirm` disables it). The response is stored per-brief in `latest.json`
-  (`confirmation.confirmed`). A thumbs-down points to refining the intent or exploring the
-  sources — never a dead end.
+  (`confirmation.confirmed`). **A thumbs-down opens the refinement loop:** the console asks
+  "what did I miss?", folds your clarification into the intent, and re-runs (up to 3 rounds)
+  until you confirm or stop — never a dead end.
 
 This is a per-run quality signal about the tool's *output* (did I understand and answer?),
-not a user-level engagement metric (charter §10). It is the seed of the v0.5 refinement
-loop.
+not a user-level engagement metric (charter §10). The CLI refinement loop is live; the
+smoother web-UI version lands with v0.5.
 
 ## How it runs
 
@@ -118,6 +121,6 @@ intent/
   interactive targets (v0.5+).
 - No paywall/login handling — the console reads what is publicly fetchable.
   Metered/licensed web (402 era) is a v2 problem.
-- One intent per run. The summary confirmation (`[Y/n]`) is the seed of a refinement
-  loop, but full multi-turn correction (thumbs-down → edit → re-run) is v0.5; today a
-  thumbs-down means re-running with a refined intent as a new run (charter §2: done is done).
+- The refinement loop is CLI-only for now (thumbs-down → "what did I miss?" → re-run, up
+  to 3 rounds); the web UI (v0.5) will make it smoother. A piped/scripted run simply stops
+  after the brief (charter §2: done is done).
