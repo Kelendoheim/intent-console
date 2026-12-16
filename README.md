@@ -13,12 +13,13 @@ The rules this build is bound to live in [`CHARTER.md`](CHARTER.md).
 
 ## Status
 
-**v0 — loop-first.** Working CLI loop: intent → plan → retrieve → extract →
-synthesize → cited brief → DONE. The planner also classifies the intent's **mode**
-(informational / navigational / transactional / experiential) and the synthesizer
-emits a one-line **summary mirror** you can confirm or correct (see below). Thin web
-UI is next (v0.5); standing intents and gated write actions are v1; agent-web rails
-(MCP/NLWeb client, Web Bot Auth, voice) are v2.
+**v0.5 — CLI loop + thin web UI.** Working CLI loop: intent → plan → retrieve →
+extract → synthesize → cited brief → DONE. The planner classifies the intent's
+**mode** (informational / navigational / transactional / experiential) and the
+synthesizer emits a one-line **summary mirror** you can confirm or correct (see
+below). A local, loopback-only **web UI** (`app.py` + `index.html`) renders the
+brief and the confirm/refine loop. Standing intents and gated write actions are
+v1; agent-web rails (MCP/NLWeb client, Web Bot Auth, voice) are v2.
 
 ## Interpretation confirmation
 
@@ -39,8 +40,8 @@ Strongly typed IR needs a way to check the inferred type. Two affordances, one p
   until you confirm or stop — never a dead end.
 
 This is a per-run quality signal about the tool's *output* (did I understand and answer?),
-not a user-level engagement metric (charter §10). The CLI refinement loop is live; the
-smoother web-UI version lands with v0.5.
+not a user-level engagement metric (charter §10). The refinement loop is live in both the
+CLI and the web UI.
 
 ## How it runs
 
@@ -87,27 +88,43 @@ Environment overrides: `INTENT_MODEL_URL` (default `http://127.0.0.1:19435`),
 `~/.hermes/runtimes/llamacpp/.api_key`), `INTENT_MAX_SOURCES`,
 `INTENT_PER_QUERY`, `HAL_WORKSPACE`.
 
+### Web UI (v0.5)
+
+```bash
+cd ~/hermes-workspace/intent
+.venv/bin/python app.py        # serves http://127.0.0.1:8420
+```
+
+Loopback-only by design (charter §1). From another machine, tunnel in with
+`ssh -L 8420:127.0.0.1:8420 <host>`, then open `http://localhost:8420`. The page
+drives the same `console.py` loop and renders the brief, the summary mirror, the
+👍/👎 confirmation, and the refine loop — nothing else (no tabs, no feed).
+
 ## Dependencies
 
-`.venv` via uv: `ddgs`, `trafilatura`, `requests`. Python 3.14. The model is
-the local llama-server already used by the briefing stack's polish step.
+`.venv` via uv: `ddgs`, `trafilatura`, `requests`, `flask` (pinned in
+`requirements.txt`). Python 3.14. The model is the local llama-server already used
+by the briefing stack's polish step.
 
 ## Layout
 
 ```
 intent/
-├── console.py      the v0 loop (single file)
+├── console.py      the loop: plan → retrieve → extract → synthesize → brief
+├── app.py          v0.5 web UI (Flask, loopback-only) driving console.py
+├── index.html      the single-page UI (vanilla JS over the JSON API)
 ├── CHARTER.md      binding constraints — the product's soul
 ├── README.md       this file
-├── briefs/         output: intent-<stamp>-<slug>.txt + latest.json
+├── requirements.txt
+├── briefs/         output: intent-<stamp>-<slug>.txt + latest.json (gitignored)
 └── .venv/          uv-managed
 ```
 
 ## Roadmap
 
-- **v0.5 — thin UI:** single local page over `latest.json`: one intent box,
-  the brief, the sources with "why surfaced", the DONE state. Nothing else.
-  (No tabs, no history feed, no recommendations — charter §1–§2.)
+- ~~**v0.5 — thin UI**~~ **done:** single local page over `latest.json` — one
+  intent box, the brief, sources with "why surfaced", the 👍/👎 confirm + refine
+  loop. Nothing else (no tabs, no history feed, no recommendations — charter §1–§2).
 - **v1 — standing intents:** durable goals ("track X until Y") delivered as
   digests, reusing the daily-briefing plumbing. Gated write actions behind
   human approval (charter §8), observe-then-act style.
@@ -121,6 +138,6 @@ intent/
   interactive targets (v0.5+).
 - No paywall/login handling — the console reads what is publicly fetchable.
   Metered/licensed web (402 era) is a v2 problem.
-- The refinement loop is CLI-only for now (thumbs-down → "what did I miss?" → re-run, up
-  to 3 rounds); the web UI (v0.5) will make it smoother. A piped/scripted run simply stops
-  after the brief (charter §2: done is done).
+- The refinement loop (thumbs-down → "what did I miss?" → re-run) is live in the CLI
+  (up to 3 rounds) and the web UI. A piped/scripted CLI run simply stops after the
+  brief (charter §2: done is done).

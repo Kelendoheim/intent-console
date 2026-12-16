@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intent Console</title>
+<style>
+  :root {
+    --paper: #faf7f2;
+    --ink: #2a2420;
+    --muted: #8a7f72;
+    --card: #ffffff;
+    --line: #e8e0d4;
+    --accent: #7a5c3e;
+    --accent-soft: #f3ece2;
+    --ok: #4a7c59;
+    --warn: #b07d2f;
+    --bad: #a4554a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px 80px; }
+
+  header h1 {
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-size: 30px; font-weight: 600; margin: 0 0 4px; letter-spacing: 0.2px;
+  }
+  header .tagline { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
+
+  /* intent bar */
+  .intent-bar { display: flex; gap: 8px; margin-bottom: 10px; }
+  .intent-bar input {
+    flex: 1; padding: 12px 14px; font-size: 16px; color: var(--ink);
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px; outline: none;
+  }
+  .intent-bar input:focus { border-color: var(--accent); }
+  .intent-bar button {
+    padding: 12px 20px; font-size: 15px; font-weight: 600; color: #fff;
+    background: var(--accent); border: none; border-radius: 8px; cursor: pointer;
+  }
+  .intent-bar button:disabled { opacity: 0.5; cursor: default; }
+
+  /* status line */
+  .status-line { min-height: 22px; font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+  .status-line.working { color: var(--accent); }
+  .status-line.error { color: var(--bad); }
+  .pulse::after {
+    content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 6px;
+    border-radius: 50%; background: var(--accent); animation: pulse 1.4s ease-in-out infinite;
+    vertical-align: middle;
+  }
+  @keyframes pulse { 0%,100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+  /* brief card */
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 22px 24px; margin-bottom: 16px;
+  }
+  .row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .intent-text {
+    font-family: Georgia, serif; font-size: 19px; font-weight: 600; flex: 1; min-width: 200px;
+  }
+  .badge {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+    white-space: nowrap;
+  }
+  .badge.status-answered { background: #e7f0e9; color: var(--ok); }
+  .badge.status-partial  { background: #f6eeda; color: var(--warn); }
+  .badge.status-refused  { background: #f4e5e2; color: var(--bad); }
+  .badge.status-degraded { background: #eceae6; color: var(--muted); }
+
+  .done-when { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
+  .done-when b { color: var(--ink); font-weight: 600; }
+
+  /* summary mirror — the hero */
+  .mirror {
+    background: var(--accent-soft); border: 1px solid var(--line); border-radius: 10px;
+    padding: 18px 20px; margin: 18px 0;
+  }
+  .mirror .label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 8px;
+  }
+  .mirror .text { font-family: Georgia, serif; font-size: 17px; line-height: 1.5; }
+  .mirror .actions { margin-top: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .thumb {
+    padding: 8px 14px; font-size: 14px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--card); color: var(--ink); cursor: pointer;
+  }
+  .thumb:hover { border-color: var(--accent); }
+  .thumb.selected-up { background: #e7f0e9; border-color: var(--ok); color: var(--ok); font-weight: 600; }
+  .thumb.selected-down { background: #f4e5e2; border-color: var(--bad); color: var(--bad); font-weight: 600; }
+  .confirm-state { font-size: 13px; color: var(--muted); }
+  .confirm-state.yes { color: var(--ok); }
+  .confirm-state.no { color: var(--bad); }
+
+  /* refine box */
+  .refine { margin-top: 14px; display: none; }
+  .refine.open { display: block; }
+  .refine textarea {
+    width: 100%; min-height: 70px; padding: 10px 12px; font-size: 15px; font-family: inherit;
+    color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+    resize: vertical; outline: none;
+  }
+  .refine textarea:focus { border-color: var(--accent); }
+  .refine .refine-actions { margin-top: 8px; display: flex; gap: 8px; }
+  .refine button {
+    padding: 8px 16px; font-size: 14px; font-weight: 600; border-radius: 8px; cursor: pointer;
+  }
+  .refine .go { background: var(--accent); color: #fff; border: none; }
+  .refine .cancel { background: var(--card); color: var(--muted); border: 1px solid var(--line); }
+
+  /* brief body */
+  .brief-body { font-family: Georgia, "Iowan Old Style", serif; font-size: 16.5px; }
+  .brief-body p { margin: 0 0 14px; }
+  .brief-body sup a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .brief-body sup a:hover { text-decoration: underline; }
+  .degraded-note {
+    font-family: -apple-system, sans-serif; font-size: 13.5px; color: var(--warn);
+    background: #f6eeda; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px;
+  }
+
+  /* sources */
+  .sources h3 {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 12px;
+  }
+  .sources ol { list-style: none; margin: 0; padding: 0; }
+  .sources li { padding: 12px 0; border-top: 1px solid var(--line); }
+  .sources li:first-child { border-top: none; }
+  .src-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .src-n { font-weight: 700; color: var(--accent); font-size: 14px; }
+  .src-title { font-weight: 600; font-size: 15px; flex: 1; min-width: 180px; }
+  .src-domain { font-size: 12.5px; color: var(--muted); }
+  .src-open { font-size: 13px; color: var(--accent); text-decoration: none; white-space: nowrap; }
+  .src-open:hover { text-decoration: underline; }
+  .src-why { font-size: 13.5px; color: var(--ink); margin-top: 5px; }
+  .src-why b { color: var(--muted); font-weight: 600; }
+  .src-snippet { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  footer { margin-top: 30px; font-size: 12.5px; color: var(--muted); }
+  footer a { color: var(--accent); }
+  .empty { color: var(--muted); font-style: italic; padding: 30px 0; text-align: center; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Intent</h1>
+    <p class="tagline">Declare an intent. Get a cited brief. Done. No feed, no dwell, no recommendations.</p>
+  </header>
+
+  <div class="intent-bar">
+    <input id="intentInput" type="text" placeholder="what do you need?" autofocus>
+    <button id="runBtn">Run</button>
+  </div>
+  <div class="status-line" id="statusLine"></div>
+
+  <div id="emptyState" class="empty hidden">Declare an intent to begin.</div>
+
+  <div id="briefCard" class="card hidden">
+    <div class="row">
+      <div class="intent-text" id="intentText"></div>
+      <span class="badge" id="modeBadge"></span>
+      <span class="badge" id="statusBadge"></span>
+    </div>
+    <div class="done-when" id="doneWhen"></div>
+
+    <div class="mirror">
+      <div class="label">Summary — confirm or correct</div>
+      <div class="text" id="mirrorText"></div>
+      <div class="actions">
+        <button class="thumb" id="thumbUp">👍 that's right</button>
+        <button class="thumb" id="thumbDown">👎 something's off</button>
+        <span class="confirm-state" id="confirmState"></span>
+      </div>
+      <div class="refine" id="refineBox">
+        <textarea id="refineText" placeholder="what did I miss, or what's wrong?"></textarea>
+        <div class="refine-actions">
+          <button class="go" id="refineGo">Refine &amp; re-run</button>
+          <button class="cancel" id="refineCancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="degradedNote" class="degraded-note hidden">
+      Degraded brief — synthesis failed, so this is a raw reading list, not a verified answer.
+    </div>
+    <div class="brief-body" id="briefBody"></div>
+  </div>
+
+  <div id="sourcesCard" class="card sources hidden">
+    <h3>Sources</h3>
+    <ol id="sourcesList"></ol>
+  </div>
+
+  <footer>
+    Local-only (127.0.0.1) · every claim carries its source · the brief is terminal; refining starts a new run.
+    Bound by <a href="https://github.com/helpful-HAL/intent-console">the charter</a>.
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+let pollTimer = null;
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+}
+
+function safeUrl(u) {
+  try {
+    const p = new URL(u, location.href);
+    return (p.protocol === "http:" || p.protocol === "https:") ? u : "#";
+  } catch (e) { return "#"; }
+}
+
+function linkCite(escaped) {
+  return escaped.replace(/\[(\d+)\]/g, '<sup><a href="#s$1">[$1]</a></sup>');
+}
+
+function renderBriefBody(text) {
+  return String(text || "").split(/\n{2,}/)
+    .map((p) => "<p>" + linkCite(escapeHtml(p)).replace(/\n/g, "<br>") + "</p>")
+    .join("");
+}
+
+function setWorking(msg) {
+  const el = $("statusLine");
+  el.className = "status-line working";
+  el.innerHTML = escapeHtml(msg) + '<span class="pulse"></span>';
+  $("runBtn").disabled = true;
+  $("intentInput").disabled = true;
+}
+
+function setIdle(msg, isError) {
+  const el = $("statusLine");
+  el.className = "status-line" + (isError ? " error" : "");
+  el.textContent = msg || "";
+  $("runBtn").disabled = false;
+  $("intentInput").disabled = false;
+}
+
+function renderBrief(b) {
+  if (!b || b.error) { $("emptyState").classList.remove("hidden"); $("briefCard").classList.add("hidden"); $("sourcesCard").classList.add("hidden"); return; }
+  $("emptyState").classList.add("hidden");
+  $("briefCard").classList.remove("hidden");
+
+  $("intentText").textContent = b.intent || "";
+  $("modeBadge").textContent = b.mode || "informational";
+  const st = b.status || "degraded";
+  const sb = $("statusBadge");
+  sb.textContent = st;
+  sb.className = "badge status-" + st;
+  $("doneWhen").innerHTML = "<b>done when:</b> " + escapeHtml(b.done_when || "");
+
+  $("mirrorText").textContent = b.summary || "(no summary)";
+  $("degradedNote").classList.toggle("hidden", st !== "degraded");
+  $("briefBody").innerHTML = st === "degraded" ? "" : renderBriefBody(b.brief);
+
+  // confirmation state
+  const conf = (b.confirmation || {}).confirmed;
+  const cs = $("confirmState");
+  cs.className = "confirm-state";
+  if (conf === true) { cs.classList.add("yes"); cs.textContent = "confirmed ✓"; }
+  else if (conf === false) { cs.classList.add("no"); cs.textContent = "marked off — refine below"; }
+  else { cs.textContent = "awaiting your read"; }
+  $("thumbUp").classList.toggle("selected-up", conf === true);
+  $("thumbDown").classList.toggle("selected-down", conf === false);
+  $("refineBox").classList.remove("open");
+  $("refineText").value = "";
+
+  // sources
+  const srcs = Array.isArray(b.sources) ? b.sources : [];
+  if (srcs.length) {
+    $("sourcesCard").classList.remove("hidden");
+    $("sourcesList").innerHTML = srcs.map((s) => (
+      '<li id="s' + s.n + '">' +
+        '<div class="src-head">' +
+          '<span class="src-n">[' + s.n + ']</span>' +
+          '<span class="src-title">' + escapeHtml(s.title || "(untitled)") + '</span>' +
+          '<span class="src-domain">' + escapeHtml(s.domain || "") + '</span>' +
+          '<a class="src-open" href="' + escapeHtml(safeUrl(s.url)) + '" target="_blank" rel="noopener">open ↗</a>' +
+        '</div>' +
+        (s.why ? '<div class="src-why"><b>why:</b> ' + escapeHtml(s.why) + '</div>' : '') +
+        (s.snippet ? '<div class="src-snippet">' + escapeHtml(s.snippet) + '</div>' : '') +
+      '</li>'
+    )).join("");
+  } else {
+    $("sourcesCard").classList.add("hidden");
+  }
+}
+
+async function loadBrief() {
+  try {
+    const r = await fetch("/api/brief");
+    renderBrief(r.ok ? await r.json() : null);
+  } catch (e) { renderBrief(null); }
+}
+
+function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+
+function pollJob() {
+  pollTimer = setInterval(async () => {
+    try {
+      const j = await (await fetch("/api/job")).json();
+      if (j.running) { setWorking("foraging for: " + j.intent); return; }
+      stopPolling();
+      if (j.returncode === 0) { setIdle(""); await loadBrief(); }
+      else { setIdle("run failed: " + (j.error || "see server log"), true); }
+    } catch (e) { /* keep polling */ }
+  }, 2000);
+}
+
+async function startRun(endpoint, body) {
+  const r = await fetch(endpoint, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+  });
+  const j = await r.json();
+  if (!r.ok) { setIdle(j.error || "request failed", true); return; }
+  stopPolling();
+  pollJob();
+}
+
+async function runIntent() {
+  const intent = $("intentInput").value.trim();
+  if (!intent) { setIdle("type an intent first", true); return; }
+  await startRun("/api/run", { intent });
+}
+
+async function confirmUp() {
+  await fetch("/api/confirm", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ confirmed: true }),
+  });
+  const cs = $("confirmState");
+  cs.className = "confirm-state yes"; cs.textContent = "confirmed ✓";
+  $("thumbUp").classList.add("selected-up");
+  $("thumbDown").classList.remove("selected-down");
+  $("refineBox").classList.remove("open");
+}
+
+function confirmDown() {
+  fetch("/api/confirm", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ confirmed: false }),
+  });
+  const cs = $("confirmState");
+  cs.className = "confirm-state no"; cs.textContent = "marked off — tell me what's wrong";
+  $("thumbDown").classList.add("selected-down");
+  $("thumbUp").classList.remove("selected-up");
+  $("refineBox").classList.add("open");
+  $("refineText").focus();
+}
+
+async function refineGo() {
+  const clarification = $("refineText").value.trim();
+  if (!clarification) { $("refineText").focus(); return; }
+  $("refineBox").classList.remove("open");
+  await startRun("/api/refine", { clarification });
+}
+
+// wire up
+$("runBtn").addEventListener("click", runIntent);
+$("intentInput").addEventListener("keydown", (e) => { if (e.key === "Enter") runIntent(); });
+$("thumbUp").addEventListener("click", confirmUp);
+$("thumbDown").addEventListener("click", confirmDown);
+$("refineGo").addEventListener("click", refineGo);
+$("refineCancel").addEventListener("click", () => { $("refineBox").classList.remove("open"); });
+
+// on load: show the last brief, and resume polling if a run is in flight
+(async () => {
+  await loadBrief();
+  try {
+    const j = await (await fetch("/api/job")).json();
+    if (j.running) { pollJob(); }
+  } catch (e) { /* no job */ }
+})();
+</script>
+</body>
+</html>
