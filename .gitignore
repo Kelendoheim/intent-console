@@ -1,0 +1,10 @@
+# Virtual environment
+.venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Generated briefs (reproducible output artifacts, not source)
+briefs/
