@@ -5,6 +5,11 @@ routine retrieval. Declare an intent (typed, later spoken); the console plans,
 retrieves, extracts, and synthesizes a **cited brief**, then marks it **done**.
 No feed, no tabs, no dwell metrics, no recommendations beyond the intent.
 
+**Strongly typed IR, named:** the brief is a *typed value*; the run's status —
+`answered`, `partial`, `refused` — is its *declared type*; sources are *annotations*
+on the value; and reaching a terminal status is the *type-check*. Done means
+type-correct, not merely stopped.
+
 See [`examples/`](examples/) for real run output — the rendered brief and the typed
 `latest.json` it produces.
 

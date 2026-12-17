@@ -1,7 +1,9 @@
 # The Intent Charter
 
 **Status:** binding for v0 — these are constraints on the build, not aspirations.
-**Created:** 2026-12-16 · feeds from `../projects/intent.md` (open questions #3–#5) and `../projects/intent-research.md` §4.
+**Created:** 2026-12-16 · **Amended:** 2026-12-17 — adopted the research §7.7 changes
+(handoff rule added to §7; type-system naming added to the README).
+**Feeds from:** `../projects/intent.md` (open questions #3–#5) and `../projects/intent-research.md` §4.
 
 Intent exists to be the opposite of the attention economy. Every rule below is
 enforced somewhere: in the synthesis prompts (`console.py`), in the rendering,
@@ -61,6 +63,13 @@ for pleasure, exploration, taste, or experience. When the user wants to
 explore rather than retrieve, the correct behavior is to hand off to a real
 browser (the source URLs are always visible for exactly this). The console
 is "the browser for everything that isn't browsing" — and knows its place.
+
+A hand-off is **graceful** — it carries the context and the reason, not just a URL.
+It is **limited** — it opens the specific resource the user wants to experience,
+never a browsing session. It is **logged and transparent** — the user can always see
+why the console handed off. And it is **not a failure state**: serendipity and
+exploration are the browser's job, and a clean hand-off to them is a feature, not
+a fallback.
 
 ## 8. Consequential actions need a human gate
 
