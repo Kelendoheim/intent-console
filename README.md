@@ -5,6 +5,9 @@ routine retrieval. Declare an intent (typed, later spoken); the console plans,
 retrieves, extracts, and synthesizes a **cited brief**, then marks it **done**.
 No feed, no tabs, no dwell metrics, no recommendations beyond the intent.
 
+See [`examples/`](examples/) for real run output — the rendered brief and the typed
+`latest.json` it produces.
+
 Part of the **Intent** project — see `../projects/intent.md` (concept) and
 `../projects/intent-research.md` (research snapshot, 2026-12-16, 37 sources).
 The rules this build is bound to live in [`CHARTER.md`](CHARTER.md).
@@ -171,6 +174,7 @@ intent/
 │   └── cli.py            argparse + interactive prompt
 ├── tests/                unit + parity + orchestration tests (pytest, offline)
 ├── .github/workflows/    CI — runs the test suite on push/PR
+├── examples/             real run output (brief.txt + latest.json + README)
 ├── pyproject.toml        packaging (pip install -e ".[dev]")
 ├── CHARTER.md            binding constraints — the product's soul
 ├── README.md             this file
