@@ -62,6 +62,34 @@ def test_ddg_lite_parser_ignores_non_result_links():
     assert [r['url'] for r in p.results] == ['https://y.com']
 
 
+# --- retrieval._ddg_lite_search (requests mocked) ----------------------------
+
+def test_ddg_lite_search_unwraps_redirects():
+    html = (
+        '<div class="result">'
+        '<a class="result__a" href="//duckduckgo.com/l/?uddg='
+        'https%3A%2F%2Fexample.com%2Freal&rut=abc">Real Title</a>'
+        '</div>'
+    )
+    resp = _FakeResponse(html)
+    with mock.patch.object(retrieval.requests, 'post', return_value=resp):
+        out = retrieval._ddg_lite_search('q', max_results=5)
+    assert len(out) == 1
+    assert out[0]['url'] == 'https://example.com/real'
+    assert out[0]['title'] == 'Real Title'
+
+
+def test_ddg_lite_search_respects_max_results():
+    html = ''.join(
+        f'<div class="result"><a class="result__a" href="https://{c}.com/">T{c}</a></div>'
+        for c in 'abcde'
+    )
+    resp = _FakeResponse(html)
+    with mock.patch.object(retrieval.requests, 'post', return_value=resp):
+        out = retrieval._ddg_lite_search('q', max_results=2)
+    assert len(out) == 2
+
+
 # --- extraction.fetch_and_extract (requests + trafilatura mocked) ------------
 
 class _FakeResponse:
