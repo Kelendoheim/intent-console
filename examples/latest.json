@@ -1,0 +1,54 @@
+{
+  "generated_at": "2026-12-17T05:47:49.407516+00:00",
+  "intent": "What year did the Apollo 11 mission first land humans on the Moon",
+  "mode": "informational",
+  "queries": [
+    "Apollo 11 first Moon landing year",
+    "Apollo 11 mission date July 1969 lunar landing",
+    "Eagle lunar module touchdown Sea of Tranquility date",
+    "Apollo 11 mission timeline Armstrong Aldrin first step"
+  ],
+  "done_when": "A reliable source confirms the year (1969) of the first crewed Apollo 11 Moon landing, ideally with the specific landing date.",
+  "status": "answered",
+  "brief": "Apollo 11 landed the first humans on the Moon in 1969. The mission ran July 16\u201324, 1969, and was the American spaceflight that first landed humans on the Moon, the fifth crewed mission of NASA's Apollo program [1].\n\nThe specific landing date was July 20, 1969: Neil Armstrong and Edwin \"Buzz\" Aldrin descended to the surface aboard the Lunar Module Eagle, landing in the Sea of Tranquility (Mare Tranquillitatis) at 20:17 UTC, while Michael Collins remained in lunar orbit aboard the Command Module Columbia [1]. Armstrong became the first human to walk on the Moon approximately six hours after landing [1]. NASA likewise dates the mission's launch to July 16, 1969 and marks \"July 20, 1969: One Giant Leap For Mankind\" [3].\n\nThe crew splashed down in the Pacific Ocean on July 24, 1969 [1][2].",
+  "summary": "You asked for the year of the first crewed Moon landing; Apollo 11 landed humans on the Moon in 1969, with the lunar module Eagle touching down in the Sea of Tranquility on July 20, 1969.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "Apollo 11 - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Apollo_11",
+      "domain": "en.wikipedia.org",
+      "snippet": "Apollo 11 (July 16\u201324, 1969) was the American spaceflight that first landed humans on the Moon, and the fifth crewed mission of NASA 's Apollo program. The mission was crewed by Commander Neil Armstrong, Command Module Pilot Michael Collins, and Lunar Module Pilot Edwin \"Buzz\" Aldrin, all of whom were on their second and final spaceflight.",
+      "why": "Wikipedia's Apollo 11 article gives the mission dates (July 16\u201324, 1969) and the exact landing date/time and location."
+    },
+    {
+      "n": 2,
+      "title": "List of Apollo missions - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/List_of_Apollo_missions",
+      "domain": "en.wikipedia.org",
+      "snippet": "Apollo 11, the mission to land the first men on the Moon, launched on July 16, 1969, from Kennedy Space Center Launch Complex 39A The Apollo program was a United States human spaceflight program carried out from 1961 to 1972 by the National Aeronautics and Space Administration (NASA), which landed the first astronauts on the Moon. [1] The program used the Saturn IB and Saturn V launch vehicles ...",
+      "why": "Wikipedia's list of Apollo missions confirms Apollo 11 as the first crewed lunar landing, with splashdown on July 24, 1969."
+    },
+    {
+      "n": 3,
+      "title": "Apollo 11 - NASA",
+      "url": "https://www.nasa.gov/mission/apollo-11/",
+      "domain": "nasa.gov",
+      "snippet": "Mar 18, 2026 \u00b7 Watch highlights from the Apollo 11 mission including the launch on July 16, 1969, the landing of the lunar module, Neil Armstrong\u2019s first steps on the Moon, splashdown, and more.",
+      "why": "NASA's official Apollo 11 page confirms the July 16, 1969 launch and the July 20, 1969 landing/first steps."
+    }
+  ],
+  "stats": {
+    "elapsed_s": 11.6,
+    "model": "Qwen4-35B-A3B-Q4_K_M",
+    "candidates": 3,
+    "extracted": 3,
+    "round": 1
+  },
+  "confirmation": {
+    "mode": "informational",
+    "summary": "You asked for the year of the first crewed Moon landing; Apollo 11 landed humans on the Moon in 1969, with the lunar module Eagle touching down in the Sea of Tranquility on July 20, 1969.",
+    "confirmed": null,
+    "responded_at": null
+  }
+}
