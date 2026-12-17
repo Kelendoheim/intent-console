@@ -192,3 +192,7 @@ intent/
 - The refinement loop (thumbs-down → "what did I miss?" → re-run) is live in the CLI
   (up to 3 rounds) and the web UI. A piped/scripted CLI run simply stops after the
   brief (charter §2: done is done).
+
+## License
+
+MIT — see [LICENSE](LICENSE).
