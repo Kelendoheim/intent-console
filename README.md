@@ -140,9 +140,16 @@ cd ~/hermes-workspace/intent
 .venv/bin/python -m pytest tests/        # or: pip install -e ".[dev]" && pytest
 ```
 
-`tests/test_units.py` locks the charter invariants (mode/status validation, source
-hygiene, JSON tolerance, honest degradation); `tests/test_parity.py` locks the typed
-`latest.json` contract and the CLI surface, so refactors can't silently change them.
+- `tests/test_units.py` — the charter invariants: mode/status validation, source
+  hygiene (dedupe + per-domain cap), JSON tolerance, honest degradation.
+- `tests/test_extraction.py` — the HTML→text fallback, the DDG Lite result parser,
+  and `fetch_and_extract`'s content-type / thin-content / truncation rules.
+- `tests/test_orchestration.py` — the CLI entry point and the pipeline loop: stage
+  ordering, `max_sources` threading, the degradation path, and the refinement loop.
+- `tests/test_parity.py` — the typed `latest.json` contract and the CLI surface, so
+  refactors can't silently change them.
+
+A GitHub Actions workflow runs the suite on every push and pull request.
 
 ## Layout
 
@@ -162,7 +169,8 @@ intent/
 │   ├── confirmation.py   CLI confirm/refine prompts
 │   ├── pipeline.py       orchestration + refinement loop
 │   └── cli.py            argparse + interactive prompt
-├── tests/                unit + parity tests (pytest, offline)
+├── tests/                unit + parity + orchestration tests (pytest, offline)
+├── .github/workflows/    CI — runs the test suite on push/PR
 ├── pyproject.toml        packaging (pip install -e ".[dev]")
 ├── CHARTER.md            binding constraints — the product's soul
 ├── README.md             this file

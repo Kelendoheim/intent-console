@@ -28,3 +28,11 @@ packages = ["intent_console"]
 
 [tool.setuptools.dynamic]
 version = { attr = "intent_console.__version__" }
+
+[tool.pytest.ini_options]
+filterwarnings = [
+    # urllib3 notes that optional SOCKS-proxy deps (PySocks) are absent; this tool
+    # uses direct HTTP only, so the notice is irrelevant noise. Targeted at that one
+    # message so every other warning still surfaces.
+    "ignore:SOCKS support in urllib3",
+]
