@@ -92,6 +92,7 @@ def test_pipeline_caps_extracted_sources_at_max(monkeypatch, tmp_path):
     monkeypatch.setattr(config, 'BRIEFS_DIR', tmp_path)
     _mock_pipeline(monkeypatch, found=[_RES] * 6)   # 6 candidates, cap of 2
     rc = pipeline.run('my intent', 2, as_json=False, confirm=False)
+    assert rc == 0
     latest = json.loads((tmp_path / 'latest.json').read_text())
     assert len(latest['sources']) == 2
 

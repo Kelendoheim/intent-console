@@ -48,10 +48,7 @@ class _DDGLiteParser(HTMLParser):
             self._in_link = True
             self._cur = {'title': '', 'url': a.get('href') or '', 'snippet': ''}
             self._text = []
-        elif tag == 'a' and 'result__snippet' in cls and self._cur is not None:
-            self._in_snippet = True
-            self._text = []
-        elif tag == 'span' and 'result__snippet' in cls and self._cur is not None:
+        elif tag in ('a', 'span') and 'result__snippet' in cls and self._cur is not None:
             self._in_snippet = True
             self._text = []
 
