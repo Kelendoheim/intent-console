@@ -26,7 +26,12 @@ def _ddgs_search(query: str, max_results: int) -> list[dict]:
 
 
 class _DDGLiteParser(HTMLParser):
-    """Minimal parser for DuckDuckGo Lite HTML (dependency-free fallback)."""
+    """Minimal parser for DuckDuckGo Lite HTML (dependency-free fallback).
+
+    A result is appended when its title anchor closes; ``_cur`` deliberately keeps
+    referencing that dict so DDG Lite's snippet — a sibling element that follows
+    the title in the markup — still attaches to it.
+    """
 
     def __init__(self):
         super().__init__()
@@ -54,7 +59,8 @@ class _DDGLiteParser(HTMLParser):
         if tag == 'a' and self._in_link and self._cur is not None:
             self._cur['title'] = ' '.join(''.join(self._text).split())
             self.results.append(self._cur)
-            self._cur = None
+            # Deliberately keep _cur on this result: DDG Lite's snippet is a
+            # sibling element that follows the title, so it must still attach.
             self._in_link = False
         elif tag in ('a', 'span') and self._in_snippet and self._cur is not None:
             self._cur['snippet'] = ' '.join(''.join(self._text).split())

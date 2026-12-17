@@ -62,6 +62,25 @@ def test_ddg_lite_parser_ignores_non_result_links():
     assert [r['url'] for r in p.results] == ['https://y.com']
 
 
+def test_ddg_lite_parser_captures_sibling_snippet():
+    # DDG Lite places the snippet in a sibling <a class="result__snippet"> that
+    # comes AFTER the title anchor closes; the parser must still attach it to
+    # the same result (regression: it used to be silently dropped).
+    html = (
+        '<div class="result">'
+        '<h2 class="result__title">'
+        '<a class="result__a" href="https://example.com/p">Example Title</a>'
+        '</h2>'
+        '<a class="result__snippet" href="https://example.com/p">The <b>snippet</b> text</a>'
+        '</div>'
+    )
+    p = retrieval._DDGLiteParser()
+    p.feed(html)
+    assert len(p.results) == 1
+    assert p.results[0]['title'] == 'Example Title'
+    assert p.results[0]['snippet'] == 'The snippet text'
+
+
 # --- retrieval._ddg_lite_search (requests mocked) ----------------------------
 
 def test_ddg_lite_search_unwraps_redirects():
