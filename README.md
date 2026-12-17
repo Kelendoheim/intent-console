@@ -72,6 +72,31 @@ Degraded paths (best-effort, never a dead end): planning failure → raw intent
 as the single query; synthesis failure → raw source list marked DEGRADED;
 ddgs failure → DDG Lite scraper; trafilatura missing → stdlib text extractor.
 
+## Architecture
+
+The loop lives in the `intent_console` package; each stage is its own module, so
+the code mirrors the pipeline it implements:
+
+```
+intent → planning → retrieval → extraction → synthesis → brief → DONE
+```
+
+- `config.py` — paths, model endpoint, retrieval limits (all env-overridable).
+- `model.py` — the only module that talks to the LLM (`chat`, key/model
+  resolution, tolerant JSON parsing).
+- `planning.py` · `retrieval.py` · `extraction.py` · `synthesis.py` — the four
+  pipeline stages, each independently testable.
+- `brief.py` — rendering (terminal text) and storage (dated `.txt` + typed
+  `latest.json`).
+- `confirmation.py` — the CLI's interactive confirm/refine prompts.
+- `pipeline.py` — orchestration + the refinement loop.
+- `cli.py` — argument parsing; the root `console.py` is a thin wrapper over it.
+
+Design rules: stages take their limits as parameters (no module-level mutable
+state); every external effect (model, search, fetch) is isolated in one module
+and mocked in tests; the `latest.json` schema is a contract, locked by
+`tests/test_parity.py`.
+
 ## Usage
 
 ```bash
@@ -104,20 +129,46 @@ drives the same `console.py` loop and renders the brief, the summary mirror, the
 
 `.venv` via uv: `ddgs`, `trafilatura`, `requests`, `flask` (pinned in
 `requirements.txt`). Python 3.14. The model is the local llama-server already used
-by the briefing stack's polish step.
+by the briefing stack's polish step. Dev/test extra: `pytest`.
+
+## Tests
+
+Offline and fast — everything that touches the network or the model is mocked:
+
+```bash
+cd ~/hermes-workspace/intent
+.venv/bin/python -m pytest tests/        # or: pip install -e ".[dev]" && pytest
+```
+
+`tests/test_units.py` locks the charter invariants (mode/status validation, source
+hygiene, JSON tolerance, honest degradation); `tests/test_parity.py` locks the typed
+`latest.json` contract and the CLI surface, so refactors can't silently change them.
 
 ## Layout
 
 ```
 intent/
-├── console.py      the loop: plan → retrieve → extract → synthesize → brief
-├── app.py          v0.5 web UI (Flask, loopback-only) driving console.py
-├── index.html      the single-page UI (vanilla JS over the JSON API)
-├── CHARTER.md      binding constraints — the product's soul
-├── README.md       this file
-├── requirements.txt
-├── briefs/         output: intent-<stamp>-<slug>.txt + latest.json (gitignored)
-└── .venv/          uv-managed
+├── console.py            thin CLI wrapper (python console.py "...")
+├── app.py                web UI (Flask, loopback-only) driving console.py
+├── index.html            the single-page UI (vanilla JS over the JSON API)
+├── intent_console/       the package (one module per pipeline stage)
+│   ├── config.py         paths, model endpoint, limits (env-overridable)
+│   ├── model.py          LLM client: chat, key/model resolution, JSON parsing
+│   ├── planning.py       step 1 — mode, queries, done-criterion
+│   ├── retrieval.py      step 2 — search, dedupe, source-hygiene caps
+│   ├── extraction.py     step 3 — fetch + readable-text extraction
+│   ├── synthesis.py      step 4 — cited brief + summary mirror
+│   ├── brief.py          step 5 — render + save (.txt + latest.json)
+│   ├── confirmation.py   CLI confirm/refine prompts
+│   ├── pipeline.py       orchestration + refinement loop
+│   └── cli.py            argparse + interactive prompt
+├── tests/                unit + parity tests (pytest, offline)
+├── pyproject.toml        packaging (pip install -e ".[dev]")
+├── CHARTER.md            binding constraints — the product's soul
+├── README.md             this file
+├── requirements.txt      runtime deps
+├── briefs/               output (gitignored)
+└── .venv/                uv-managed
 ```
 
 ## Roadmap
