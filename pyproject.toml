@@ -36,3 +36,17 @@ filterwarnings = [
     # message so every other warning still surfaces.
     "ignore:SOCKS support in urllib3",
 ]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["F", "E", "W", "I", "B", "C4", "SIM", "UP", "RUF"]
+ignore = [
+    # Intentional graceful-degradation patterns (charter: the console degrades,
+    # it does not crash). BLE001 (blind except) / S110 (try-except-pass) are not
+    # selected — flake8-bandit's S101 would flag every test assert — so the two
+    # selected SIM rules that would touch those patterns are excluded here.
+    "SIM105",  # rewrites the intentional try/except/pass as contextlib.suppress
+    "SIM117",  # nested `with` in tests; combining can exceed line-length
+]

@@ -15,7 +15,6 @@ from intent_console.model import parse_json_object
 from intent_console.planning import plan_intent
 from intent_console.synthesis import synthesize
 
-
 # --- model.parse_json_object -------------------------------------------------
 
 def test_parse_json_plain():

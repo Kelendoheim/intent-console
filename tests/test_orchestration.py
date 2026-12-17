@@ -10,7 +10,6 @@ from dataclasses import dataclass, field
 
 from intent_console import cli, config, pipeline
 
-
 # --- shared fixtures / helpers -----------------------------------------------
 
 _PLAN = {'mode': 'informational', 'queries': ['q1'], 'done_when': 'dw'}

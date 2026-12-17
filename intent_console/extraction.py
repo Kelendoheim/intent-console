@@ -19,7 +19,7 @@ from . import config
 class _TextExtractor(HTMLParser):
     """Dependency-free HTML -> text fallback (trafilatura is preferred)."""
 
-    SKIP = {'script', 'style', 'noscript', 'head', 'svg'}
+    SKIP = frozenset({'script', 'style', 'noscript', 'head', 'svg'})
 
     def __init__(self):
         super().__init__()

@@ -8,7 +8,6 @@ from unittest import mock
 
 from intent_console import extraction, retrieval
 
-
 # --- extraction._TextExtractor (pure HTML -> text) ---------------------------
 
 def _extract(html: str) -> str:

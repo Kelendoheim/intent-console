@@ -9,7 +9,6 @@ import pytest
 
 from intent_console import config, model
 
-
 # --- model.read_api_key ------------------------------------------------------
 
 def test_read_api_key_prefers_env(monkeypatch):

@@ -53,7 +53,7 @@ def _run_subprocess(intent: str) -> None:
             _job['returncode'] = proc.returncode
             if proc.returncode != 0:
                 _job['error'] = (proc.stderr or '')[-500:]
-    except Exception as exc:  # noqa: BLE001 — surface any failure to the UI
+    except Exception as exc:
         with _job_lock:
             _job['error'] = str(exc)
     finally:
@@ -66,7 +66,7 @@ def _read_latest() -> dict | None:
         return None
     try:
         return json.loads(LATEST.read_text())
-    except Exception:  # noqa: BLE001
+    except Exception:
         return None
 
 
