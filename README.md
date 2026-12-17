@@ -136,7 +136,9 @@ by the briefing stack's polish step. Dev/test extra: `pytest`.
 
 ## Tests
 
-Offline and fast — everything that touches the network or the model is mocked:
+Offline and fast (~0.2s) — everything that touches the network, the model, or the
+filesystem is mocked. 83 tests cover the pipeline stages, the model client, the
+confirmation prompts, and the web backend:
 
 ```bash
 cd ~/hermes-workspace/intent
@@ -145,14 +147,21 @@ cd ~/hermes-workspace/intent
 
 - `tests/test_units.py` — the charter invariants: mode/status validation, source
   hygiene (dedupe + per-domain cap), JSON tolerance, honest degradation.
-- `tests/test_extraction.py` — the HTML→text fallback, the DDG Lite result parser,
-  and `fetch_and_extract`'s content-type / thin-content / truncation rules.
+- `tests/test_extraction.py` — the HTML→text fallback, the DDG Lite result parser
+  (incl. the sibling-snippet regression), and `fetch_and_extract`'s content-type /
+  thin-content / truncation rules.
 - `tests/test_orchestration.py` — the CLI entry point and the pipeline loop: stage
   ordering, `max_sources` threading, the degradation path, and the refinement loop.
+- `tests/test_model.py` — the LLM client: key resolution (env → file), model
+  discovery + fallback, and the chat call's shape / error handling.
+- `tests/test_confirmation.py` — the CLI confirm/refine prompts: the TTY gate,
+  Y/n/q handling, and the per-run write-back into `latest.json`.
+- `tests/test_web_ui.py` — the `app.py` endpoints via Flask's test client:
+  validation, the already-running guard, the refine fold-in, the confirm write-back.
 - `tests/test_parity.py` — the typed `latest.json` contract and the CLI surface, so
   refactors can't silently change them.
 
-A GitHub Actions workflow runs the suite on every push and pull request.
+A GitHub Actions workflow runs the suite on every push and pull request (Python 3.12).
 
 ## Layout
 
@@ -172,7 +181,7 @@ intent/
 │   ├── confirmation.py   CLI confirm/refine prompts
 │   ├── pipeline.py       orchestration + refinement loop
 │   └── cli.py            argparse + interactive prompt
-├── tests/                unit + parity + orchestration tests (pytest, offline)
+├── tests/                pytest suite (offline — units, stages, CLI, web UI)
 ├── .github/workflows/    CI — runs the test suite on push/PR
 ├── examples/             real run output (brief.txt + latest.json + README)
 ├── pyproject.toml        packaging (pip install -e ".[dev]")
