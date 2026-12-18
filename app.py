@@ -23,6 +23,8 @@ from pathlib import Path
 
 from flask import Flask, jsonify, request, send_from_directory
 
+from intent_console.oembed import embed_for
+
 INTENT_DIR = Path(__file__).resolve().parent
 BRIEFS_DIR = INTENT_DIR / 'briefs'
 LATEST = BRIEFS_DIR / 'latest.json'
@@ -134,6 +136,13 @@ def confirm():
     latest['confirmation']['responded_at'] = datetime.now().astimezone().isoformat()
     LATEST.write_text(json.dumps(latest, indent=2))
     return jsonify({'status': 'recorded', 'confirmed': confirmed})
+
+
+@app.get('/api/embed')
+def api_embed():
+    """oEmbed lookup (§7.7 item 4): pure URL matching — no network calls server-side."""
+    result = embed_for(request.args.get('url', ''))
+    return jsonify(result or {'provider': None, 'embed_url': None})
 
 
 if __name__ == '__main__':

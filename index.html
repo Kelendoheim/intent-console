@@ -135,6 +135,8 @@
   .sources ol { list-style: none; margin: 0; padding: 0; }
   .sources li { padding: 12px 0; border-top: 1px solid var(--line); }
   .sources li:first-child { border-top: none; }
+  .src-embed { margin-top: 10px; }
+  .src-embed iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; background: #000; }
   .src-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .src-n { font-weight: 700; color: var(--accent); font-size: 14px; }
   .src-title { font-weight: 600; font-size: 15px; flex: 1; min-width: 180px; }
@@ -193,6 +195,10 @@
 
     <div id="degradedNote" class="degraded-note hidden">
       Degraded brief — synthesis failed, so this is a raw reading list, not a verified answer.
+    </div>
+    <div id="handoffNote" class="degraded-note hidden">
+      Handoff — this intent is best served by a real browser (charter §7). The links below are
+      your entry points; open them directly. A clean hand-off is a feature, not a fallback.
     </div>
     <div class="brief-body" id="briefBody"></div>
   </div>
@@ -268,6 +274,8 @@ function renderBrief(b) {
 
   $("mirrorText").textContent = b.summary || "(no summary)";
   $("degradedNote").classList.toggle("hidden", st !== "degraded");
+  const isHandoff = !!b.handoff || b.route === "handoff";
+  $("handoffNote").classList.toggle("hidden", !isHandoff);
   $("briefBody").innerHTML = st === "degraded" ? "" : renderBriefBody(b.brief);
 
   // confirmation state
@@ -286,6 +294,8 @@ function renderBrief(b) {
   const srcs = Array.isArray(b.sources) ? b.sources : [];
   if (srcs.length) {
     $("sourcesCard").classList.remove("hidden");
+    $("sourcesCard").querySelector("h3").textContent =
+      isHandoff ? "Handoff links — open in your browser" : "Sources";
     $("sourcesList").innerHTML = srcs.map((s) => (
       '<li id="s' + s.n + '">' +
         '<div class="src-head">' +
@@ -298,9 +308,36 @@ function renderBrief(b) {
         (s.snippet ? '<div class="src-snippet">' + escapeHtml(s.snippet) + '</div>' : '') +
       '</li>'
     )).join("");
+    hydrateEmbeds(srcs);
   } else {
     $("sourcesCard").classList.add("hidden");
   }
+}
+
+// oEmbed embeds (§7.7 item 4): known providers render natively in a sandboxed,
+// cross-origin iframe; everything else stays a link. The allowlist re-check is
+// defense in depth — the server builds embed_url from validated provider IDs.
+const EMBED_ALLOW = /^https:\/\/(www\.youtube\.com\/embed\/|player\.vimeo\.com\/video\/)/;
+
+async function hydrateEmbeds(srcs) {
+  await Promise.all(srcs.map(async (s) => {
+    try {
+      const j = await (await fetch("/api/embed?url=" + encodeURIComponent(s.url || ""))).json();
+      if (!j || !EMBED_ALLOW.test(j.embed_url || "")) return;
+      const li = document.getElementById("s" + s.n);
+      if (!li) return;
+      const wrap = document.createElement("div");
+      wrap.className = "src-embed";
+      const ifr = document.createElement("iframe");
+      ifr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation");
+      ifr.setAttribute("allowfullscreen", "");
+      ifr.setAttribute("loading", "lazy");
+      ifr.title = s.title || "embedded media";
+      ifr.src = j.embed_url;
+      wrap.appendChild(ifr);
+      li.appendChild(wrap);
+    } catch (e) { /* embeds are best-effort; the link stays */ }
+  }));
 }
 
 async function loadBrief() {

@@ -6,6 +6,7 @@ import sys
 
 from . import config
 from .pipeline import run
+from .planning import VALID_MODES
 
 
 def main() -> int:
@@ -18,6 +19,10 @@ def main() -> int:
                     help='print latest.json to stdout instead of the brief')
     ap.add_argument('--no-confirm', action='store_true',
                     help='skip the interactive summary confirmation (thumbs up/down)')
+    ap.add_argument('--mode', choices=VALID_MODES,
+                    help='override the auto-detected mode; navigational/experiential '
+                         'intents route to a graceful browser handoff by default '
+                         '(charter §7)')
     args = ap.parse_args()
 
     intent = (args.intent or '').strip()
@@ -30,4 +35,5 @@ def main() -> int:
     if not intent:
         print('intent: empty intent; nothing to do', file=sys.stderr)
         return 1
-    return run(intent, args.max_sources, args.json, confirm=not args.no_confirm)
+    return run(intent, args.max_sources, args.json, confirm=not args.no_confirm,
+               mode_override=args.mode)

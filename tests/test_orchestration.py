@@ -36,7 +36,7 @@ def _mock_pipeline(monkeypatch, *, plan=_PLAN, found=None, extracted=_EXTRACTED,
     monkeypatch.setattr(pipeline, 'read_api_key', lambda: 'k')
     monkeypatch.setattr(pipeline, 'resolve_model', lambda key: 'm')
 
-    def fake_plan(key, model, intent):
+    def fake_plan(key, model, intent, mode_override=None):
         calls.plan_intents.append(intent)
         return plan
 
@@ -149,9 +149,9 @@ def test_pipeline_json_mode_prints_latest(monkeypatch, tmp_path, capsys):
 # --- cli.main ----------------------------------------------------------------
 
 def _fake_run_recorder(seen):
-    def fake_run(intent, max_sources, as_json, confirm=True):
+    def fake_run(intent, max_sources, as_json, confirm=True, mode_override=None):
         seen.update(intent=intent, max_sources=max_sources,
-                    as_json=as_json, confirm=confirm)
+                    as_json=as_json, confirm=confirm, mode_override=mode_override)
         return 0
     return fake_run
 
@@ -163,7 +163,7 @@ def test_cli_passes_positional_intent_and_flags(monkeypatch):
                         ['console.py', 'my intent', '--max-sources', '5', '--json'])
     assert cli.main() == 0
     assert seen == {'intent': 'my intent', 'max_sources': 5,
-                    'as_json': True, 'confirm': True}
+                    'as_json': True, 'confirm': True, 'mode_override': None}
 
 
 def test_cli_no_confirm_disables_confirmation(monkeypatch):

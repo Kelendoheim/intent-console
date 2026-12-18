@@ -28,9 +28,11 @@ def test_latest_json_schema_matches_v05(tmp_path, monkeypatch):
 
     latest = json.loads((tmp_path / 'latest.json').read_text())
     assert set(latest) == {
-        'generated_at', 'intent', 'mode', 'queries', 'done_when', 'status',
-        'brief', 'summary', 'sources', 'stats', 'confirmation',
+        'generated_at', 'intent', 'mode', 'route', 'handoff', 'queries', 'done_when',
+        'status', 'brief', 'summary', 'sources', 'stats', 'confirmation',
     }
+    assert latest['route'] == 'answer'          # informational default route
+    assert latest['handoff'] is None            # answer runs carry no handoff
     assert set(latest['sources'][0]) == {'n', 'title', 'url', 'domain', 'snippet', 'why'}
     assert set(latest['confirmation']) == {'mode', 'summary', 'confirmed', 'responded_at'}
     assert set(latest['stats']) == {'elapsed_s', 'model', 'candidates', 'extracted', 'round'}
@@ -47,5 +49,5 @@ def test_console_wrapper_stays_working():
     proc = subprocess.run([sys.executable, str(root), '--help'],
                           capture_output=True, text=True, timeout=30)
     assert proc.returncode == 0
-    for flag in ('--max-sources', '--json', '--no-confirm'):
+    for flag in ('--max-sources', '--json', '--no-confirm', '--mode'):
         assert flag in proc.stdout
