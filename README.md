@@ -13,8 +13,8 @@ type-correct, not merely stopped.
 See [`examples/`](examples/) for real run output — the rendered brief and the typed
 `latest.json` it produces.
 
-Part of the **Intent** project — see `../projects/intent.md` (concept) and
-`../projects/intent-research.md` (research snapshot, 2026-12-16, 37 sources).
+Part of the **Intent** project; the concept notes and the research snapshot
+(2026-12-16, 37 sources) live in the operator's private workspace.
 The rules this build is bound to live in [`CHARTER.md`](CHARTER.md).
 
 **Repo:** https://github.com/Kelendoheim/intent-console.
@@ -121,7 +121,7 @@ and mocked in tests; the `latest.json` schema is a contract, locked by
 ## Usage
 
 ```bash
-cd ~/hermes-workspace/intent
+cd intent-console
 .venv/bin/python console.py "cheap x86 VPS for a Valheim dedicated server in 2026"
 .venv/bin/python console.py                 # interactive
 .venv/bin/python console.py --json "..."    # machine-readable (future UI)
@@ -131,14 +131,14 @@ cd ~/hermes-workspace/intent
 ```
 
 Environment overrides: `INTENT_MODEL_URL` (default `http://127.0.0.1:19435`),
-`INTENT_API_KEY` / `INTENT_API_KEY_FILE` (default
-`~/.hermes/runtimes/llamacpp/.api_key`), `INTENT_MAX_SOURCES`,
+`INTENT_API_KEY` / `INTENT_API_KEY_FILE` (defaults to the local
+llama-server's key file on the operator's host), `INTENT_MAX_SOURCES`,
 `INTENT_PER_QUERY`, `HAL_WORKSPACE`.
 
 ### Web UI (v0.5)
 
 ```bash
-cd ~/hermes-workspace/intent
+cd intent-console
 .venv/bin/python app.py        # serves http://127.0.0.1:8420
 ```
 
@@ -164,7 +164,7 @@ filesystem is mocked. 107 tests cover the pipeline stages, the model client, the
 confirmation prompts, routing/handoff, oEmbed matching, and the web backend:
 
 ```bash
-cd ~/hermes-workspace/intent
+cd intent-console
 .venv/bin/python -m pytest tests/        # or: pip install -e ".[dev]" && pytest
 ```
 
