@@ -17,7 +17,7 @@ Part of the **Intent** project — see `../projects/intent.md` (concept) and
 `../projects/intent-research.md` (research snapshot, 2026-12-16, 37 sources).
 The rules this build is bound to live in [`CHARTER.md`](CHARTER.md).
 
-**Repo:** https://github.com/helpful-HAL/intent-console — private, under HAL's GitHub account.
+**Repo:** https://github.com/Kelendoheim/intent-console.
 
 ## Status
 
